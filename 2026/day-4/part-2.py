@@ -1,47 +1,53 @@
-
 def take_input():
-    grid = []
+    barcodes = []
     with open("input.txt", "r") as f:
         lines = f.read().splitlines()
 
     for line in lines:
-        grid.append(line)
-    return grid
+        barcodes.append(line)
+    return "".join(barcodes)
 
-def solve(grid):
-    tree = "#"
-    square_trees = 0
-    all_tree_coords = set()
+def solve(barcode):
+    return find_min_instruction(barcode)
 
-    for row in range(len(grid)):
-        for col in range(len(grid[0])):
-            entity = grid[row][col]
-            if entity == tree:
-                all_tree_coords.add((row, col))
 
-    for (row, col) in all_tree_coords:
-        square_trees += find_square_trees(all_tree_coords, (row, col))
-    return square_trees // 8
+def find_min_instruction(barcode):
+    if not barcode:
+        return 1
+    # loop over length of potential instruction lengths
+    for potential_instruction_len in range(1, len(barcode) + 1):
+        instruction = []
 
-def find_square_trees(all_tree_cords, square_coords):
-  (r1, c1) = square_coords
-  squares = 0
-Advent
-  for (r2, c2) in all_tree_cords:
-      if (r2, c2) == (r1, c1):
-          continue
-      del_row, del_col = r1 - r2, c1 - c2
-      r3_1, c3_1 = r1 + del_col, c1 - del_row
-      r4_1, c4_1 = r2 + del_col, c2 - del_row
+        # Generate potential instruction
+        start = 0
+        endd = start + potential_instruction_len
+        instruction = list(barcode[start:endd])
 
-      if (r3_1, c3_1) in all_tree_cords and (r4_1, c4_1) in all_tree_cords:
-          squares += 1
+        invalid_instruction = False
+        # Generate chunks and match with instruction
+        for barcode_chunk_start_idx in range(0, len(barcode), potential_instruction_len):
+            # Generate chunk
+            chunk = barcode[barcode_chunk_start_idx:barcode_chunk_start_idx + potential_instruction_len]
 
-      r3_2, c3_2 = r1 - del_col, c1 + del_row
-      r4_2, c4_2 = r2 - del_col, c2 + del_row
+            # Match chunk with instruction
+            for idx, chunk_char in enumerate(chunk):
+                instruction_char = instruction[idx]
+                # ? o
+                if instruction_char == "?" and chunk_char != instruction_char:
+                    instruction[idx] = chunk_char
+                # o ? // o o // ? ?
+                elif instruction_char == chunk_char or chunk_char == "?":
+                    continue
+                else:
+                    invalid_instruction = True
+                    break
+            # if invalid instruction generate next potential instruction
+            if invalid_instruction:
+                break
+        # if instruction matched with all chunks, this is the min len
+        if not invalid_instruction:
+            return len(instruction)
 
-      if (r3_2, c3_2) in all_tree_cords and (r4_2, c4_2) in all_tree_cords:
-          squares += 1
-  return squares
+    return 0
 
 print(solve(take_input()))
