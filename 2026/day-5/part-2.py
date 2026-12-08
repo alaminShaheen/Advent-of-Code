@@ -2,7 +2,6 @@ from collections import deque
 
 
 def take_input():
-    barcodes = []
     with open("input.txt", "r") as f:
         line = f.read()
     return list(map(lambda x: x[1:-1],line.split(" ")))
